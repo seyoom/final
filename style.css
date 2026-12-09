@@ -1,0 +1,1459 @@
+/* reset.css */
+
+/* 모든 요소의 기본 여백 제거 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* 리스트 기본 스타일 제거 */
+ul,
+ol {
+  list-style: none;
+}
+
+/* 링크 기본 스타일 제거 */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* 이미지 기본 설정 */
+img {
+  display: block;
+  max-width: 100%;
+}
+
+/* 버튼, 입력 요소의 폰트 상속 */
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+/* 버튼 기본 스타일 제거 */
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* 테이블 간격 초기화 */
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+html,
+body,
+div,
+span,
+applet,
+object,
+iframe,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+blockquote,
+pre,
+a,
+abbr,
+acronym,
+address,
+big,
+cite,
+code,
+del,
+dfn,
+em,
+img,
+ins,
+kbd,
+q,
+s,
+samp,
+small,
+strike,
+strong,
+sub,
+sup,
+tt,
+var,
+b,
+u,
+i,
+center,
+dl,
+dt,
+dd,
+ol,
+ul,
+li,
+fieldset,
+form,
+label,
+legend,
+table,
+caption,
+tbody,
+tfoot,
+thead,
+tr,
+th,
+td,
+article,
+aside,
+canvas,
+details,
+embed,
+figure,
+figcaption,
+footer,
+header,
+hgroup,
+menu,
+nav,
+output,
+ruby,
+section,
+summary,
+time,
+mark,
+audio,
+video {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  vertical-align: baseline;
+  box-sizing: border-box;
+  -moz-box-sizing: border-box;
+  -webkit-box-sizing: border-box;
+}
+
+/* HTML5
+display-role reset for older browsers */
+article,
+aside,
+details,
+figcaption,
+figure,
+footer,
+header,
+hgroup,
+menu,
+nav,
+section {
+  display: block;
+}
+body {
+  line-height: 1;
+}
+ol,
+ul {
+  list-style: none;
+}
+blockquote,
+q {
+  quotes: none;
+}
+blockquote:before,
+blockquote:after,
+q:before,
+q:after {
+  content: "";
+  content: none;
+}
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+p {
+  line-height: 1.7em;
+}
+
+a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+/* ==========================================
+   RE:BUILD — POSTER STYLE
+========================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+body {
+  position: fixed;
+  inset: 0;
+  background: #fff;
+  color: #111;
+}
+
+.poster {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #fff;
+  font-family: "페어 큰부리새", sans-serif;
+}
+
+/* HEADER */
+
+.poster-header {
+  position: absolute;
+  top: 2%;
+  left: 1.5%;
+  right: 1.5%;
+  z-index: 200;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.brand {
+  font-family: "페어 큰부리새", sans-serif;
+  font-size: clamp(45px, 6vw, 85px);
+  font-weight: 900;
+  letter-spacing: -0.055em;
+  line-height: 0.9;
+}
+
+.slogan {
+  font-family: "페어 큰부리새", sans-serif;
+  font-size: clamp(30px, 8vw, 50px);
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  text-align: right;
+}
+
+/* ==========================================
+   CENTRAL SPACE
+========================================== */
+
+.visual-section {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.comparison-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+
+  perspective: 1400px;
+  perspective-origin: 50% 50%;
+
+  overflow: visible;
+}
+
+/* 공간 전체 크기 및 위치 */
+
+.room {
+  position: relative;
+
+  left: -7%;
+  top: -10%;
+
+  width: 120%;
+  height: 120%;
+
+  transform-style: preserve-3d;
+  transform-origin: center center;
+
+  transition: transform 0.18s ease-out;
+}
+
+/* 프레임과 가구가 같은 이미지 좌표계를 사용한다. */
+.room-layout {
+  position: absolute;
+  left: calc(50% + 1vw);
+  top: calc(50% + 7dvh - min(1.8vw, 2.53dvh));
+  width: min(100.8vw, 141.75dvh);
+  aspect-ratio: 3729 / 2796;
+  translate: -50% -50%;
+}
+
+/* 공간 프레임 */
+
+.room-frame {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ==========================================
+   FURNITURE
+========================================== */
+
+.furniture-item,
+.outer-wall {
+  position: absolute;
+
+  left: var(--x);
+  top: var(--y);
+
+  width: var(--w);
+  height: auto;
+
+  z-index: var(--z, 20);
+  display: block;
+}
+
+.furniture-item {
+  display: block;
+  object-fit: contain;
+
+  cursor: pointer;
+
+  transform-origin: center center;
+
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.06));
+
+  transition:
+    scale 0.25s ease,
+    filter 0.25s ease;
+
+  will-change: scale;
+}
+
+/* Hover: 제품명 없이 확대만 */
+
+.furniture-item:hover {
+  scale: 1.045;
+
+  filter: drop-shadow(0 9px 9px rgba(0, 0, 0, 0.16));
+}
+
+.furniture-item:focus-visible {
+  outline: 2px solid #111;
+}
+
+/* 외벽 */
+
+.outer-wall {
+  pointer-events: none;
+}
+
+/* ==========================================
+   BEFORE / AFTER
+========================================== */
+
+.before-placeholder {
+  position: absolute;
+  inset: 0;
+
+  z-index: 0;
+
+  background: #e6e3dc;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.before-placeholder span,
+.before-placeholder p {
+  display: none;
+}
+
+.after-mask {
+  position: absolute;
+  inset: 0;
+
+  z-index: 2;
+
+  overflow: hidden;
+}
+
+.divider {
+  position: absolute;
+
+  top: 0;
+  left: 100%;
+
+  width: 2px;
+  height: 100%;
+
+  background: #111;
+
+  z-index: 180;
+  pointer-events: none;
+}
+
+.divider-handle {
+  position: absolute;
+
+  top: 50%;
+  left: 50%;
+
+  transform: translate(-50%, -50%);
+
+  width: 30px;
+  height: 30px;
+
+  border-radius: 50%;
+
+  background: #111;
+  color: #fff;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  font-size: 16px;
+}
+
+/* ==========================================
+   SLIDER
+========================================== */
+
+.control-section {
+  position: absolute;
+
+  right: 2%;
+  bottom: 3%;
+
+  width: 17%;
+
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  z-index: 300;
+}
+
+.comparison-labels {
+  display: flex;
+  justify-content: space-between;
+
+  width: 100%;
+
+  position: absolute;
+  bottom: 14px;
+
+  font-size: 9px;
+  font-weight: 800;
+}
+
+#slider {
+  width: 100%;
+  height: 3px;
+
+  appearance: none;
+
+  background: #222;
+  cursor: ew-resize;
+}
+
+#slider::-webkit-slider-thumb {
+  appearance: none;
+
+  width: 14px;
+  height: 14px;
+
+  border-radius: 50%;
+
+  background: #222;
+  border: 2px solid #fff;
+
+  box-shadow: 0 0 0 1px #222;
+}
+
+#slider::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+
+  border-radius: 50%;
+
+  background: #222;
+  border: 2px solid #fff;
+}
+
+/* ==========================================
+   FOOTER
+========================================== */
+
+.poster-info {
+  position: absolute;
+
+  left: 1.5%;
+  bottom: 2%;
+
+  z-index: 200;
+}
+
+.construction-period {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.construction-period strong {
+  font-family: "페어 큰부리새", sans-serif;
+
+  font-size: clamp(25px, 3.6vw, 59px);
+
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+.construction-period span {
+  margin-top: 3px;
+
+  font-family: "페어 큰부리새", sans-serif;
+
+  font-size: clamp(19px, 3vw, 48px);
+  font-weight: 900;
+
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+.footer-title {
+  display: none;
+}
+
+/* ==========================================
+   DETAIL VIEW
+   포스터가 가구 정보 그래픽으로 전환
+========================================== */
+
+.detail-view {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+
+  overflow: hidden;
+  background: #fff;
+
+  display: grid;
+  grid-template-columns: 56% 44%;
+  grid-template-rows: 12% 78% 10%;
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  transition:
+    opacity 0.35s ease,
+    visibility 0.35s ease;
+}
+
+.detail-view.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* 상단 */
+
+.detail-top {
+  grid-column: 1 / 3;
+  grid-row: 1;
+
+  padding: 1.5% 2%;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+
+  border-bottom: 1px solid #d5d3ce;
+}
+
+.detail-brand {
+  font-size: clamp(30px, 4.8vw, 68px);
+  font-weight: 900;
+  letter-spacing: -0.09em;
+  line-height: 0.9;
+}
+
+.detail-index {
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding-top: 8px;
+}
+
+/* 가구 이미지 */
+
+.detail-art {
+  grid-column: 1;
+  grid-row: 2;
+
+  min-width: 0;
+  min-height: 0;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  padding: 5%;
+
+  overflow: hidden;
+}
+
+.detail-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+
+  opacity: 0;
+  transform: scale(0.55);
+
+  filter: drop-shadow(0 15px 12px rgba(0, 0, 0, 0.09));
+
+  transition:
+    opacity 0.55s ease 0.1s,
+    transform 0.7s cubic-bezier(0.16, 0.82, 0.25, 1);
+}
+
+.detail-view.active .detail-art img {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* 정보 타이포그래피 */
+
+.detail-copy {
+  grid-column: 2;
+  grid-row: 2;
+
+  padding: 7% 9% 5% 3%;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  min-width: 0;
+}
+
+.detail-category {
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #777;
+  margin-bottom: 18px;
+
+  opacity: 0;
+  transform: translateY(15px);
+  transition: all 0.45s ease 0.25s;
+}
+
+.detail-copy h2 {
+  font-family: "페어 큰부리새", sans-serif;
+  font-size: clamp(32px, 4.5vw, 66px);
+  font-weight: 900;
+  letter-spacing: -0.075em;
+  line-height: 0.98;
+  word-break: keep-all;
+
+  opacity: 0;
+  transform: translateY(18px);
+  transition: all 0.5s ease 0.32s;
+}
+
+.detail-description {
+  margin-top: 24px;
+  max-width: 420px;
+
+  font-family: "페어 큰부리새", sans-serif;
+  font-size: clamp(14px, 1.2vw, 18px);
+  line-height: 1.65;
+  word-break: keep-all;
+
+  opacity: 0;
+  transform: translateY(15px);
+  transition: all 0.5s ease 0.4s;
+}
+
+.detail-view.active .detail-category,
+.detail-view.active .detail-copy h2,
+.detail-view.active .detail-description {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 제품 정보 */
+
+.detail-specs {
+  margin-top: 35px;
+  border-top: 1px solid #aaa;
+}
+
+.detail-specs div {
+  display: grid;
+  grid-template-columns: 38% 62%;
+  gap: 8px;
+
+  padding: 12px 0;
+  border-bottom: 1px solid #d3d1cb;
+
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.4s ease;
+}
+
+.detail-view.active .detail-specs div:nth-child(1) {
+  transition-delay: 0.48s;
+}
+
+.detail-view.active .detail-specs div:nth-child(2) {
+  transition-delay: 0.54s;
+}
+
+.detail-view.active .detail-specs div:nth-child(3) {
+  transition-delay: 0.6s;
+}
+
+.detail-view.active .detail-specs div:nth-child(4) {
+  transition-delay: 0.66s;
+}
+
+.detail-view.active .detail-specs div {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.detail-specs span {
+  font-family: Arial, sans-serif;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #777;
+}
+
+.detail-specs strong {
+  font-family: "페어 큰부리새", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.detail-copy > a {
+  align-self: flex-start;
+  margin-top: 25px;
+  padding-bottom: 6px;
+
+  color: #111;
+  text-decoration: none;
+
+  font-family: Arial, sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+
+  border-bottom: 1px solid #111;
+}
+
+.detail-copy > a[hidden] {
+  display: none;
+}
+
+/* 하단 */
+
+.detail-bottom {
+  grid-column: 1 / 3;
+  grid-row: 3;
+
+  padding: 1.5% 2%;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+
+  border-top: 1px solid #d5d3ce;
+
+  font-family: Arial, sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #777;
+}
+
+/* ==========================================
+   DETAIL TRANSITION
+========================================== */
+
+/* 상세 화면에서 원래 포스터 요소 감추기 */
+
+.poster.details-open .poster-header,
+.poster.details-open .control-section,
+.poster.details-open .poster-info {
+  visibility: hidden;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 700px) {
+  .detail-view {
+    grid-template-columns: 1fr;
+    grid-template-rows: 10% 43% 42% 5%;
+  }
+
+  .detail-top {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .detail-art {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .detail-copy {
+    grid-column: 1;
+    grid-row: 3;
+    padding: 3% 8%;
+  }
+
+  .detail-copy h2 {
+    font-size: 30px;
+  }
+
+  .detail-description {
+    margin-top: 10px;
+    font-size: 13px;
+  }
+
+  .detail-specs {
+    margin-top: 12px;
+  }
+
+  .detail-specs div {
+    padding: 7px 0;
+  }
+
+  .detail-bottom {
+    grid-column: 1;
+    grid-row: 4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.scene {
+  touch-action: none;
+}
+
+.poster-header,
+.poster-info {
+  pointer-events: none;
+}
+
+.furniture-item[src$="/테이블 5.png"] {
+  top: calc(var(--y) - 4.3%);
+}
+
+.furniture-item[src$="/티비.png"] {
+  z-index: 24;
+}
+.furniture-item[src$="/도넛조명.png"],
+.furniture-item[src$="/시계.png"] {
+  z-index: 25;
+}
+
+.is-assembling .furniture-item {
+  animation: place-furniture 800ms cubic-bezier(0.21, 0.75, 0.25, 1)
+    var(--entry-delay, 0ms) both;
+}
+
+.is-assembling .poster-header,
+.is-assembling .poster-info {
+  opacity: 0;
+}
+
+.poster-header,
+.poster-info {
+  transition: opacity 420ms ease;
+}
+
+@keyframes place-furniture {
+  0% {
+    opacity: 0;
+    transform: translateY(-42px) scale(0.96);
+  }
+  68% {
+    opacity: 1;
+    transform: translateY(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@property --spot-progress {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+.furniture-item.is-selected,
+.furniture-item.is-selected:hover {
+  scale: 1;
+  filter: brightness(1.22) drop-shadow(0 0 7px rgb(255 218 159 / 25%));
+}
+
+.detail-view {
+  display: block;
+  background: transparent;
+  transition:
+    opacity 200ms ease,
+    visibility 200ms ease;
+}
+
+.detail-view.active {
+  pointer-events: none;
+}
+
+.detail-view::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse calc(var(--spot-width, 100px) * var(--spot-progress))
+      calc(var(--spot-height, 100px) * var(--spot-progress)) at
+      var(--spot-x, 50%) var(--spot-y, 50%),
+    rgb(255 220 163 / 21%) 0%,
+    rgb(255 228 183 / 7%) 44%,
+    rgb(14 10 8 / 32%) 76%,
+    rgb(14 10 8 / 88%) 100%
+  );
+}
+
+.detail-view.active::before {
+  animation: narrow-spotlight 1150ms cubic-bezier(0.28, 0.2, 0.62, 0.93) both;
+}
+
+@keyframes narrow-spotlight {
+  from {
+    --spot-progress: 3.8;
+  }
+  to {
+    --spot-progress: 1;
+  }
+}
+
+.detail-top,
+.detail-art,
+.detail-specs,
+.detail-bottom {
+  display: none;
+}
+
+.detail-view .detail-copy {
+  position: absolute;
+  top: 47%;
+  right: 5vw;
+  width: min(27vw, 400px);
+  padding: 0;
+  transform: translateY(-50%);
+  color: #fff5e6;
+  text-shadow: 0 2px 12px #100b07;
+}
+
+.detail-view[data-side="left"] .detail-copy {
+  right: auto;
+  left: 5vw;
+}
+
+.detail-view .detail-category,
+.detail-view .detail-copy h2,
+.detail-view .detail-description {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+.detail-view .detail-category {
+  color: #efcb96;
+}
+
+.detail-view .detail-copy h2 {
+  font-size: clamp(24px, 3vw, 50px);
+  line-height: 1.16;
+  letter-spacing: -0.03em;
+}
+
+.detail-view .detail-description {
+  margin-top: 14px;
+}
+
+.detail-view .detail-copy > a {
+  border-color: currentColor;
+  color: inherit;
+}
+.detail-view.active .detail-copy > a:not([hidden]) {
+  pointer-events: auto;
+}
+
+.detail-product-meta {
+  margin-top: 10px;
+  color: #efd2ab;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@media (max-width: 700px) {
+  .detail-view .detail-copy,
+  .detail-view[data-side="left"] .detail-copy {
+    inset: auto 6vw 5dvh;
+    width: auto;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-assembling .furniture-item,
+  .detail-view.active::before,
+  .detail-view.active .detail-copy {
+    animation: none;
+  }
+}
+
+.furniture-item[src$="/폴딩도어.png"] {
+  clip-path: polygon(
+    33.422% 61.141%,
+    33.466% 60.847%,
+    33.863% 60.141%,
+    34.172% 59.612%,
+    54.216% 25.808%,
+    57.572% 20.165%,
+    60% 16.108%,
+    62.119% 12.581%,
+    65.475% 7.055%,
+    65.563% 6.937%,
+    66.137% 6.349%,
+    67.152% 6.584%,
+    67.108% 42.504%,
+    66.932% 43.151%,
+    43.753% 81.011%,
+    41.325% 84.95%,
+    35.85% 93.768%,
+    35.629% 94.121%,
+    35.32% 94.533%,
+    33.819% 94.297%,
+    33.466% 94.239%,
+    33.422% 94.004%
+  );
+}
+
+.furniture-item[src$="/테이블 5.png"] {
+  clip-path: polygon(
+    1.762% 32.159%,
+    1.909% 31.571%,
+    2.056% 31.131%,
+    2.496% 30.25%,
+    2.79% 29.809%,
+    4.112% 28.488%,
+    4.699% 28.047%,
+    5.58% 27.46%,
+    6.314% 27.019%,
+    7.783% 26.285%,
+    8.811% 25.844%,
+    9.545% 25.551%,
+    11.307% 24.963%,
+    12.335% 24.67%,
+    14.097% 24.229%,
+    14.831% 24.082%,
+    16.593% 23.789%,
+    17.768% 23.642%,
+    19.383% 23.495%,
+    21.88% 23.348%,
+    26.579% 23.642%,
+    28.341% 23.789%,
+    33.627% 24.376%,
+    35.389% 24.67%,
+    37.004% 24.963%,
+    40.969% 25.698%,
+    41.703% 25.844%,
+    46.109% 26.872%,
+    46.696% 27.019%,
+    51.836% 28.194%,
+    56.094% 29.369%,
+    60.646% 30.69%,
+    64.905% 32.012%,
+    68.869% 33.333%,
+    73.128% 34.802%,
+    76.358% 35.977%,
+    79.736% 37.298%,
+    82.966% 38.62%,
+    85.609% 39.794%,
+    87.812% 40.822%,
+    91.336% 42.584%,
+    93.245% 43.612%,
+    95.448% 45.081%,
+    96.035% 45.521%,
+    96.769% 46.696%,
+    97.357% 47.283%,
+    97.944% 48.164%,
+    98.238% 48.752%,
+    98.385% 49.192%,
+    98.385% 51.101%,
+    98.238% 51.542%,
+    97.944% 52.129%,
+    84.728% 74.449%,
+    84.288% 75.037%,
+    83.7% 75.771%,
+    83.407% 76.065%,
+    82.085% 77.239%,
+    81.057% 77.827%,
+    79.442% 78.267%,
+    78.561% 78.414%,
+    69.163% 79.589%,
+    63.73% 80.029%,
+    58.59% 79.883%,
+    56.388% 79.736%,
+    50.808% 79.295%,
+    43.025% 78.414%,
+    41.41% 78.12%,
+    36.27% 77.093%,
+    35.683% 76.946%,
+    30.69% 75.624%,
+    24.816% 74.009%,
+    19.677% 71.806%,
+    17.474% 70.631%,
+    15.859% 69.31%,
+    14.684% 67.695%,
+    14.391% 67.107%,
+    2.203% 35.095%,
+    1.909% 34.214%,
+    1.762% 33.627%
+  );
+}
+
+.furniture-item[src$="/수납장.png"] {
+  clip-path: polygon(
+    26.871% 26.59%,
+    27.041% 26.209%,
+    27.211% 25.954%,
+    28.061% 24.936%,
+    29.592% 23.41%,
+    31.803% 21.374%,
+    36.054% 17.557%,
+    37.925% 15.903%,
+    38.946% 15.013%,
+    45.748% 9.924%,
+    52.891% 4.071%,
+    54.932% 2.417%,
+    56.803% 1.018%,
+    57.823% 0.636%,
+    69.898% 2.799%,
+    70.578% 2.926%,
+    70.918% 3.181%,
+    71.259% 3.562%,
+    71.429% 3.817%,
+    71.429% 70.229%,
+    71.088% 70.611%,
+    43.367% 98.346%,
+    43.197% 98.473%,
+    42.687% 98.601%,
+    41.837% 98.473%,
+    27.891% 96.056%,
+    27.551% 95.802%,
+    27.381% 95.547%,
+    27.211% 75.573%,
+    26.871% 28.372%
+  );
+}
+
+.furniture-item[src$="/티비.png"] {
+  clip-path: polygon(
+    0% 0%,
+    0% 0%,
+    1.488% 0%,
+    2.381% 0%,
+    98.661% 32.197%,
+    99.851% 32.765%,
+    100% 33.144%,
+    100% 33.523%,
+    100% 99.242%,
+    100% 100%,
+    100% 100%,
+    95.536% 100%,
+    94.643% 100%,
+    92.857% 99.432%,
+    58.333% 88.068%,
+    35.714% 80.682%,
+    4.911% 70.265%,
+    2.232% 69.318%,
+    0.744% 68.75%,
+    0.149% 68.182%,
+    0% 67.803%
+  );
+}
+
+.furniture-item[src$="/도넛조명.png"] {
+  clip-path: polygon(
+    23.874% 35.017%,
+    24.324% 31.313%,
+    24.775% 27.946%,
+    25.225% 26.599%,
+    26.577% 23.569%,
+    27.477% 21.886%,
+    28.378% 20.539%,
+    29.73% 18.855%,
+    31.081% 17.508%,
+    33.333% 15.488%,
+    36.036% 13.805%,
+    37.387% 13.131%,
+    40.991% 11.785%,
+    42.342% 11.448%,
+    44.144% 11.111%,
+    48.198% 10.774%,
+    55.405% 11.448%,
+    57.207% 11.785%,
+    59.91% 12.458%,
+    64.414% 13.805%,
+    65.315% 14.141%,
+    68.018% 15.488%,
+    70.721% 17.172%,
+    73.874% 19.529%,
+    77.477% 23.569%,
+    80.18% 27.609%,
+    81.081% 30.64%,
+    82.432% 34.68%,
+    82.883% 36.364%,
+    82.883% 41.751%,
+    82.432% 44.108%,
+    81.982% 46.128%,
+    81.532% 47.475%,
+    81.081% 48.485%,
+    55.405% 96.296%,
+    53.153% 95.96%,
+    26.577% 47.138%,
+    25.676% 45.118%,
+    24.775% 42.761%,
+    24.324% 40.741%,
+    23.874% 37.374%
+  );
+}
+
+.furniture-item[src$="/시계.png"] {
+  clip-path: polygon(
+    1.361% 35.849%,
+    4.082% 25.786%,
+    7.483% 19.497%,
+    9.524% 16.981%,
+    14.966% 11.95%,
+    17.687% 10.063%,
+    21.088% 8.176%,
+    22.449% 7.547%,
+    27.211% 5.66%,
+    42.177% 0%,
+    51.02% 0.629%,
+    53.741% 1.258%,
+    55.782% 1.887%,
+    59.864% 3.774%,
+    61.905% 5.031%,
+    77.551% 20.755%,
+    81.633% 25.786%,
+    84.354% 29.56%,
+    88.435% 37.107%,
+    91.837% 46.541%,
+    92.517% 50.314%,
+    93.197% 54.717%,
+    93.197% 68.553%,
+    92.517% 71.698%,
+    91.837% 74.214%,
+    90.476% 77.987%,
+    89.116% 81.132%,
+    87.075% 84.277%,
+    85.714% 86.164%,
+    78.912% 92.453%,
+    74.83% 94.969%,
+    73.469% 95.597%,
+    68.707% 97.484%,
+    66.667% 98.113%,
+    63.946% 98.742%,
+    60.544% 99.371%,
+    53.741% 98.742%,
+    46.259% 98.113%,
+    43.537% 97.484%,
+    39.456% 96.226%,
+    34.694% 94.34%,
+    31.293% 92.453%,
+    29.252% 91.195%,
+    26.531% 89.308%,
+    23.129% 86.792%,
+    18.367% 82.39%,
+    14.966% 78.616%,
+    10.884% 72.956%,
+    8.163% 68.553%,
+    6.803% 66.038%,
+    4.762% 61.006%,
+    4.082% 59.119%,
+    2.721% 52.201%,
+    1.361% 45.912%
+  );
+}
+
+/* 방 전체의 원근을 한 번만 적용해 가구의 바닥 접점을 유지한다. */
+.room-layout {
+  --view-pitch: 0deg;
+  --view-yaw: 0deg;
+  transform-origin: 50% 66%;
+  transform: perspective(1320px) rotateX(var(--view-pitch))
+    rotateY(var(--view-yaw));
+  transition: transform 180ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.furniture-item {
+  transform-origin: 50% var(--foot, 98%);
+  transform: rotateX(calc(var(--view-pitch) * var(--lean, 0)))
+    rotateY(calc(var(--view-yaw) * var(--lean, 0)));
+  transition:
+    transform 180ms cubic-bezier(0.22, 0.61, 0.36, 1),
+    filter 200ms ease;
+  -webkit-user-drag: none;
+}
+
+.furniture-item:hover,
+.furniture-item.is-selected,
+.furniture-item.is-selected:hover {
+  scale: 1;
+}
+
+.scene {
+  cursor: grab;
+  user-select: none;
+}
+
+.scene.is-dragging,
+.scene.is-dragging .furniture-item {
+  cursor: grabbing;
+}
+
+.scene.is-dragging .room-layout,
+.scene.is-dragging .furniture-item {
+  transition-duration: 80ms;
+}
+
+.slogan-line {
+  display: block;
+}
+
+.poster.is-lettering .brand,
+.poster.is-lettering .slogan-line,
+.poster.is-lettering .construction-period > *,
+.detail-view.active .detail-copy > :not([hidden]) {
+  animation: drift-in-text 720ms cubic-bezier(0.19, 0.65, 0.27, 1)
+    var(--text-delay, 0ms) both;
+}
+
+.poster.is-lettering .slogan-line:first-child {
+  --text-delay: 190ms;
+}
+.poster.is-lettering .slogan-line:last-child {
+  --text-delay: 355ms;
+}
+.poster.is-lettering .construction-period > :nth-child(1) {
+  --text-delay: 525ms;
+}
+.poster.is-lettering .construction-period > :nth-child(2) {
+  --text-delay: 675ms;
+}
+.poster.is-lettering .construction-period > :nth-child(3) {
+  --text-delay: 820ms;
+}
+
+.detail-view.active .detail-copy {
+  animation: none;
+}
+.detail-view.active .detail-category {
+  --text-delay: 900ms;
+}
+.detail-view.active .detail-copy h2 {
+  --text-delay: 1040ms;
+}
+.detail-view.active .detail-description {
+  --text-delay: 1190ms;
+}
+.detail-view.active .detail-product-meta {
+  --text-delay: 1300ms;
+}
+.detail-view.active .detail-copy > a {
+  --text-delay: 1410ms;
+}
+
+@keyframes drift-in-text {
+  from {
+    opacity: 0;
+    translate: 0 13px;
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    filter: blur(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster.is-lettering .brand,
+  .poster.is-lettering .slogan-line,
+  .poster.is-lettering .construction-period > *,
+  .detail-view.active .detail-copy > :not([hidden]) {
+    animation: none;
+  }
+
+  .room-layout,
+  .furniture-item {
+    transition: none;
+  }
+}
