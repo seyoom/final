@@ -1,0 +1,1158 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RE:BUILD</title>
+
+    <style>
+      @property --beam-size {
+        syntax: "<number>";
+        inherits: false;
+        initial-value: 1;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
+
+      body {
+        color: #111;
+        font-family: "페어 큰부리새", sans-serif;
+      }
+
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      img {
+        display: block;
+      }
+
+      .poster {
+        position: relative;
+        width: 100%;
+        height: 100dvh;
+        overflow: hidden;
+        background: #e6e3dc;
+      }
+
+      .poster-header {
+        position: absolute;
+        inset: 2% 1.5% auto;
+        z-index: 200;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 8px;
+        pointer-events: none;
+      }
+
+      .brand {
+        font-size: clamp(34px, 12vw, 120px);
+        font-weight: 900;
+        line-height: 0.9;
+        letter-spacing: -0.055em;
+      }
+
+      .slogan {
+        font-size: clamp(17px, 10vw, 80px);
+        font-weight: 900;
+        line-height: 1.2;
+        letter-spacing: -0.035em;
+        text-align: right;
+      }
+
+      .slogan-line {
+        display: inline-block;
+        white-space: nowrap;
+      }
+
+      .poster-info {
+        position: absolute;
+        left: 1.5%;
+        bottom: 2%;
+        z-index: 200;
+        display: flex;
+        flex-direction: column;
+        pointer-events: none;
+      }
+
+      .poster-info strong {
+        font-size: clamp(25px, 10vw, 80px);
+        line-height: 1.15;
+        letter-spacing: -0.035em;
+      }
+
+      .poster-info > span {
+        margin-top: 3px;
+        font-size: clamp(17px, 3vw, 48px);
+        font-weight: 900;
+        line-height: 1.15;
+        letter-spacing: -0.035em;
+      }
+
+      .visual,
+      .after-mask,
+      .scene {
+        position: absolute;
+        inset: 0;
+      }
+
+      .visual,
+      .after-mask {
+        overflow: hidden;
+      }
+
+      .before-layer {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      .before-render {
+        position: absolute;
+        inset: 0 auto auto 0;
+        width: 100%;
+        height: auto;
+        transform-origin: 0 0;
+      }
+
+      .after-mask {
+        background: #e6e3dc;
+      }
+
+      .visual {
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+      }
+
+      .visual.is-dragging,
+      .visual.is-dragging .furniture-item {
+        cursor: grabbing;
+      }
+
+      .room {
+        position: relative;
+        width: 120%;
+        height: 120%;
+        left: -7%;
+        top: -10%;
+      }
+
+      .room-layout {
+        --view-pitch: 0deg;
+        --view-yaw: 0deg;
+
+        position: absolute;
+        left: calc(50% - 0.5vw);
+        top: calc(50% + 7dvh - min(1.8vw, 2.53dvh));
+        width: min(107.96vw, 151.82dvh);
+        aspect-ratio: 3729 / 2796;
+        translate: -50% -50%;
+        transform-origin: 50% 66%;
+        transform: perspective(1320px) rotateX(var(--view-pitch))
+          rotateY(var(--view-yaw));
+        transition: transform 180ms ease-out;
+      }
+
+      .room-frame {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        z-index: 1;
+        pointer-events: none;
+      }
+
+      .furniture-item,
+      .outer-wall {
+        position: absolute;
+        left: var(--x);
+        top: var(--y);
+        width: var(--w);
+        height: auto;
+        z-index: var(--z);
+      }
+
+      .outer-wall {
+        pointer-events: none;
+      }
+
+      .furniture-item {
+        cursor: pointer;
+        -webkit-user-drag: none;
+        transform-origin: 50% var(--foot, 98%);
+        transform: rotateX(calc(var(--view-pitch) * var(--lean, 0)))
+          rotateY(calc(var(--view-yaw) * var(--lean, 0)));
+        filter: drop-shadow(0 3px 3px rgb(0 0 0 / 6%));
+        transition:
+          transform 180ms ease-out,
+          filter 200ms ease;
+      }
+
+      .visual.is-dragging .room-layout,
+      .visual.is-dragging .furniture-item {
+        transition-duration: 80ms;
+      }
+
+      .furniture-item:hover {
+        filter: drop-shadow(0 6px 7px rgb(0 0 0 / 15%));
+      }
+
+      .furniture-item:focus-visible {
+        outline: 2px solid #fff7eb;
+        outline-offset: 4px;
+      }
+
+      .furniture-item.is-selected {
+        filter: brightness(1.22) drop-shadow(0 0 7px rgb(255 218 159 / 25%));
+      }
+
+      /* 투명한 PNG 모서리가 뒤쪽 가구의 클릭을 가로채지 않게 한다. */
+      .furniture-item[data-file="수납장.png"] {
+        clip-path: polygon(
+          26.8% 26%,
+          57.8% 0.5%,
+          71.5% 2.7%,
+          71.5% 70.7%,
+          43% 98.8%,
+          27.4% 96%
+        );
+      }
+
+      .furniture-item[data-file="티비수납장.png"] {
+        clip-path: polygon(
+          2.6% 19.5%,
+          16% 5.9%,
+          96.3% 38.5%,
+          96.3% 68%,
+          94.5% 80.5%,
+          88% 87%,
+          80% 91.4%,
+          6.8% 65%,
+          2.6% 53%
+        );
+      }
+
+      .furniture-item[data-file="티비.png"] {
+        clip-path: polygon(0 0, 2.4% 0, 100% 33%, 100% 100%, 94% 100%, 0 68.5%);
+      }
+
+      .furniture-item[data-file="폴딩도어.png"] {
+        clip-path: polygon(
+          33.3% 60.8%,
+          65.5% 6.7%,
+          66.1% 6.2%,
+          67.3% 6.4%,
+          67.3% 43.2%,
+          35.4% 94.8%,
+          33.2% 94.4%
+        );
+      }
+
+      .furniture-item[data-file="테이블 5.png"] {
+        top: calc(var(--y) - 4.3%);
+        clip-path: polygon(
+          1.5% 31%,
+          8% 25.5%,
+          21.8% 23%,
+          37% 24.5%,
+          57% 29%,
+          75% 35%,
+          90% 41.5%,
+          98.6% 48%,
+          98.6% 52%,
+          83.5% 77%,
+          69% 80%,
+          55% 80%,
+          36% 77.5%,
+          20% 72.5%,
+          14% 68%,
+          1.5% 35%
+        );
+      }
+
+      .divider {
+        position: absolute;
+        inset: 0 auto 0 100%;
+        width: 2px;
+        z-index: 180;
+        background: #111;
+        pointer-events: none;
+      }
+
+      .divider-handle {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        translate: -50% -50%;
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #111;
+        color: white;
+      }
+
+      .controls {
+        position: absolute;
+        right: 2%;
+        bottom: 3%;
+        width: 17%;
+        min-width: 75px;
+        z-index: 300;
+      }
+
+      .comparison-labels {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 6px;
+        font-size: 9px;
+        font-weight: 800;
+      }
+
+      #slider {
+        display: block;
+        width: 100%;
+        height: 3px;
+        margin: 0;
+        accent-color: #222;
+        cursor: ew-resize;
+      }
+
+      /* 가구 → 제목 → 슬로건 두 줄 → 날짜 순서 */
+      .poster.is-assembling .poster-header,
+      .poster.is-assembling .poster-info,
+      .poster.is-assembling:not(.intro-ready) .furniture-item {
+        opacity: 0;
+      }
+
+      .poster.is-assembling.intro-ready .furniture-item {
+        animation: place-furniture 800ms cubic-bezier(0.21, 0.75, 0.25, 1)
+          var(--entry-delay, 0ms) both;
+      }
+
+      @keyframes place-furniture {
+        0% {
+          opacity: 0;
+          translate: 0 -42px;
+          scale: 0.96;
+        }
+        68% {
+          opacity: 1;
+          translate: 0 2px;
+          scale: 1;
+        }
+        100% {
+          opacity: 1;
+          translate: 0 0;
+          scale: 1;
+        }
+      }
+
+      .poster.is-lettering .brand,
+      .poster.is-lettering .slogan-line,
+      .poster.is-lettering .poster-info > * {
+        animation: drift-in 720ms cubic-bezier(0.19, 0.65, 0.27, 1)
+          var(--text-delay, 0ms) both;
+      }
+
+      @keyframes drift-in {
+        from {
+          opacity: 0;
+          translate: 0 13px;
+          filter: blur(3px);
+        }
+        to {
+          opacity: 1;
+          translate: 0 0;
+          filter: blur(0);
+        }
+      }
+
+      .poster.details-open .poster-header,
+      .poster.details-open .poster-info,
+      .poster.details-open .controls {
+        visibility: hidden;
+      }
+
+      .detail-view {
+        position: absolute;
+        inset: 0;
+        z-index: 900;
+        visibility: hidden;
+        opacity: 0;
+        overflow: hidden;
+        pointer-events: none;
+        transition:
+          opacity 200ms ease,
+          visibility 200ms ease;
+      }
+
+      .detail-view.active {
+        visibility: visible;
+        opacity: 1;
+      }
+
+      .spotlight-shade {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          ellipse calc(var(--spot-width, 100px) * var(--beam-size))
+            calc(var(--spot-height, 100px) * var(--beam-size)) at
+            var(--spot-x, 50%) var(--spot-y, 50%),
+          rgb(255 220 163 / 21%) 0%,
+          rgb(255 228 183 / 7%) 44%,
+          rgb(14 10 8 / 32%) 76%,
+          rgb(14 10 8 / 88%) 100%
+        );
+      }
+
+      .detail-copy {
+        position: absolute;
+        top: 47%;
+        right: 5vw;
+        width: min(27vw, 400px);
+        transform: translateY(-50%);
+        color: #fff5e6;
+        text-shadow: 0 2px 12px #100b07;
+        word-break: keep-all;
+      }
+
+      .detail-view[data-side="left"] .detail-copy {
+        right: auto;
+        left: 5vw;
+      }
+
+      .detail-category {
+        margin-bottom: 12px;
+        color: #efcb96;
+        font:
+          800 11px Arial,
+          sans-serif;
+        letter-spacing: 0.16em;
+      }
+
+      .detail-copy h2 {
+        font-size: clamp(24px, 3vw, 50px);
+        font-weight: 900;
+        line-height: 1.16;
+        letter-spacing: -0.03em;
+      }
+
+      .detail-description {
+        margin-top: 14px;
+        font-size: clamp(14px, 1.2vw, 18px);
+        line-height: 1.65;
+      }
+
+      .detail-meta {
+        margin-top: 10px;
+        color: #efd2ab;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .detail-link {
+        display: inline-block;
+        margin-top: 18px;
+        padding-bottom: 6px;
+        border-bottom: 1px solid currentColor;
+        color: inherit;
+        font:
+          800 10px Arial,
+          sans-serif;
+        letter-spacing: 0.12em;
+        text-decoration: none;
+      }
+
+      .detail-link[hidden] {
+        display: none;
+      }
+      .detail-view.active .detail-link:not([hidden]) {
+        pointer-events: auto;
+      }
+
+      @media (max-width: 700px) {
+        .detail-view .detail-copy,
+        .detail-view[data-side="left"] .detail-copy {
+          inset: auto 6vw 5dvh;
+          width: auto;
+          transform: none;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .poster.is-assembling.intro-ready .furniture-item {
+          animation-name: fade-in;
+        }
+
+        .poster.is-lettering .brand,
+        .poster.is-lettering .slogan-line,
+        .poster.is-lettering .poster-info > * {
+          animation-name: fade-in;
+        }
+
+        .room-layout,
+        .furniture-item,
+        .detail-view {
+          transition: none;
+        }
+      }
+
+      @keyframes fade-in {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <main id="poster" class="poster is-assembling">
+      <header class="poster-header">
+        <h1 class="brand">RE:BUILD</h1>
+        <p class="slogan">
+          <span class="slogan-line" style="--text-delay: 190ms"
+            >공간을 다시 잇고,</span
+          ><br />
+          <span class="slogan-line" style="--text-delay: 355ms"
+            >공동체를 세우다.</span
+          >
+        </p>
+      </header>
+
+      <section class="visual" aria-label="RE:BUILD 공간 모형">
+        <div class="before-layer" aria-hidden="true">
+          <div class="room">
+            <div class="room-layout" id="beforeRoomLayout">
+              <img
+                class="before-render"
+                src="./assets/옛날.png"
+                alt=""
+                draggable="false"
+              />
+            </div>
+          </div>
+        </div>
+        <div class="after-mask" id="afterMask">
+          <div class="scene" id="scene">
+            <div class="room">
+              <div class="room-layout" id="roomLayout">
+                <img
+                  class="room-frame"
+                  src="./assets/프레임.png"
+                  alt="공간 구조"
+                  draggable="false"
+                />
+                <img
+                  class="outer-wall"
+                  src="./assets/외벽.png"
+                  alt=""
+                  draggable="false"
+                  style="--x: 3.1624%; --y: 60.3472%; --w: 66.1381%; --z: 28"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider" id="divider" aria-hidden="true">
+          <span class="divider-handle">↔</span>
+        </div>
+      </section>
+
+      <section class="controls" aria-label="전후 비교">
+        <div class="comparison-labels" aria-hidden="true">
+          <span>BEFORE</span><span>AFTER</span>
+        </div>
+        <input
+          type="range"
+          id="slider"
+          min="0"
+          max="100"
+          value="100"
+          aria-label="전후 비교"
+        />
+      </section>
+
+      <footer class="poster-info">
+        <strong style="--text-delay: 525ms">2026.12.01</strong>
+        <strong style="--text-delay: 675ms">— 2026.12.27</strong>
+        <span style="--text-delay: 820ms">CONSTRUCTION PERIOD</span>
+      </footer>
+
+      <section
+        class="detail-view"
+        id="detailView"
+        aria-hidden="true"
+        aria-labelledby="detailName"
+      >
+        <div class="spotlight-shade" id="shade" aria-hidden="true"></div>
+        <div class="detail-copy" aria-live="polite">
+          <p class="detail-category" id="detailCategory"></p>
+          <h2 id="detailName"></h2>
+          <p class="detail-description" id="detailDescription"></p>
+          <p class="detail-meta" id="detailMeta" hidden></p>
+          <a
+            class="detail-link"
+            id="detailLink"
+            target="_blank"
+            rel="noopener noreferrer"
+            hidden
+          >
+            PRODUCT INFORMATION ↗
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      // 파일, [왼쪽·위·너비·레이어], 이름, 분류, 설명, 상품 정보, 링크
+      const products = [
+        [
+          "수납장.png",
+          [9.856, 22.678, 14.7625, 20],
+          "발트 크롬 미드센추리 월 캐비닛 800",
+          "STORAGE / 01",
+          "월넛 브라운 톤의 수납장으로 벽면의 수납과 장식을 겸합니다.",
+          "오늘의집 · 브라운 · 슬라이딩 수납장 · 실제 가격 152,100원",
+          "https://ohou.se/productions/4066878/selling",
+        ],
+
+        [
+          "모서리진열장.png",
+          [21.5241, 21.0222, 4.9206, 21],
+          "포르메 미드센추리 강화유리 코너 진열장",
+          "DISPLAY / 02",
+          "블랙 프레임과 삼각형 유리 선반으로 구성된 코너 진열장입니다.",
+          "오늘의집 · 블랙 · 삼각 4단 · 실제 가격 68,103원",
+          "https://store.ohou.se/goods/4200310",
+        ],
+
+        [
+          "도넛조명.png",
+          [23.8684, 12.0237, 6.1354, 25],
+          "VARMBLIXT 바름블릭스트 LED 탁상스탠드/벽등",
+          "LIGHTING / 03",
+          "오렌지 유리 링이 라운지 벽면에 따뜻한 빛을 더합니다.",
+          "IKEA · 오렌지 유리 · 원형 30cm · 실제 가격 79,900원",
+          "https://www.ikea.com/kr/ko/p/-30617609",
+        ],
+
+        [
+          "티비수납장.png",
+          [27.6678, 23.6796, 22.3158, 20],
+          "RÅDMANSÖ 로드만쇠 TV장식장",
+          "TV STORAGE / 04",
+          "월넛 브라운 장식장이 TV 아래 수납을 담당합니다.",
+          "IKEA · 월넛 브라운 · 176×48×66cm · 실제 가격 363,000원",
+          "https://www.ikea.com/kr/ko/p/-20597819",
+        ],
+
+        [
+          "티비.png",
+          [30.8314, 11.394, 18.0196, 24],
+          "TV",
+          "ELECTRONICS / 05",
+          "라운지에서 영상 콘텐츠를 함께 보는 데 사용하는 디스플레이입니다.",
+        ],
+
+        [
+          "러그.png",
+          [21.5876, 43.0754, 23.1431, 12],
+          "컬러팝 비정형 워셔블 러그",
+          "RUG / 06",
+          "비정형 오렌지 러그로 소파와 테이블이 있는 라운지 영역을 구분했습니다.",
+          "오늘의집 · 오렌지 · 150×200cm · 실제 가격 44,800원",
+          "https://store.ohou.se/goods/3448967",
+        ],
+
+        [
+          "테이블 5.png",
+          [23.754, 37.1032, 16.4874, 14],
+          "로네 타원형 거실 멀티소파테이블 1200",
+          "TABLE / 07",
+          "왼쪽 라운지에서 소파와 함께 사용하는 월넛 타원 테이블입니다.",
+          "오늘의집 · 월넛(다크브라운) · 1200 · 실제 가격 236,060원",
+          "https://store.ohou.se/goods/3424509",
+        ],
+
+        [
+          "초록소파.png",
+          [18.3352, 39.8061, 20.7507, 16],
+          "론디 아쿠아텍스 패브릭 모듈소파",
+          "SOFA / 08",
+          "딥그린 패브릭 소파가 라운지에서 함께 쉬는 자리를 만듭니다.",
+          "오늘의집 · 딥그린 · 3인 소파 · 상품금액 199,000원",
+          "https://store.ohou.se/goods/3039645",
+        ],
+
+        [
+          "컴퓨터.png",
+          [6.5141, 54.2675, 24.5582, 22],
+          "컴퓨터 작업 공간",
+          "WORKSPACE / 09",
+          "모니터와 작업 장비를 배치한 개인 작업 공간입니다.",
+        ],
+
+        [
+          "개체-9.png",
+          [30.7981, 62.007, 6.5303, 23],
+          "밀라 디자인 패브릭 1인 회전의자",
+          "CHAIR / 10",
+          "브릭 브라운 패브릭으로 마감한 1인용 회전의자입니다.",
+          "오늘의집 · 브릭브라운 · 1인용 · 상품금액 129,000원",
+          "https://store.ohou.se/goods/3127541",
+        ],
+
+        [
+          "폴딩도어.png",
+          [18.1124, 19.2045, 60.2166, 25],
+          "공간 분리 폴딩도어",
+          "PARTITION / 11",
+          "투명 폴딩도어로 라운지와 공동체 공간을 나눕니다.",
+        ],
+
+        [
+          "테이블.png",
+          [55.4173, 41.9225, 31.8007, 18],
+          "공동체 테이블",
+          "COMMUNITY / 12",
+          "여러 사람이 둘러앉아 대화하고 활동하는 공동체 공간의 중심입니다.",
+        ],
+
+        [
+          "조명.png",
+          [61.3453, 42.1098, 4.9228, 19],
+          "SIMRISHAMN 심리스함 탁상스탠드",
+          "LIGHTING / 13",
+          "크롬 도금 프레임과 오팔 유리 갓을 사용한 테이블 조명입니다.",
+          "IKEA · 크롬도금 / 오팔 화이트 유리 · 42cm · 상품금액 79,900원",
+          "https://www.ikea.com/kr/ko/p/simrishamn-table-lamp-chrome-plated-opal-white-glass-60437683/",
+        ],
+
+        [
+          "꽃병.png",
+          [77.8671, 47.999, 4.2626, 19],
+          "KÄLLARHALS 셸라르할스 꽃병",
+          "DECOR / 14",
+          "공동체 테이블에 밝은 색을 더하는 노란색 꽃병입니다.",
+          "IKEA · 노란색 · 상품금액 19,900원",
+          "https://www.ikea.com/kr/ko/p/kaellarhals-vase-yellow-80583720/",
+        ],
+
+        [
+          "액자.png",
+          [77.5553, 30.3994, 6.9057, 11],
+          "Ephesians 2:22 포스터 액자",
+          "ARTWORK / 15",
+          "에베소서 2장 22절을 담아 만든 타이포그래피 포스터입니다.",
+          "자체 제작 · 예상 제작비 60,000원",
+        ],
+
+        [
+          "시계.png",
+          [86.1706, 38.1809, 3.8766, 25],
+          "BONDIS 본디스 벽시계",
+          "DECOR / 16",
+          "오렌지색 원판이 오른쪽 벽면에 색을 더합니다.",
+          "IKEA · 오렌지 · 지름 38cm · 실제 가격 27,900원",
+          "https://www.ikea.com/kr/ko/p/-70601710",
+        ],
+
+        [
+          "빨간소파.png",
+          [43.4754, 59.0856, 27.111, 27],
+          "모보 패브릭 모듈 소파",
+          "SOFA / 17",
+          "오른쪽 공간의 버건디 소파입니다. 두 모듈을 이어 휴식 자리를 만들었습니다.",
+          "오늘의집 · 버건디 · 암레스트 좌형 + 우형 · 상품금액 398,000원",
+          "https://store.ohou.se/goods/4066870",
+        ],
+
+        [
+          "행거.png",
+          [73.0953, 71.7927, 2.8717, 26],
+          "엘라인 버블 스탠드 옷걸이",
+          "STORAGE / 18",
+          "소파 옆에 배치한 블랙 스탠드형 옷걸이입니다.",
+          "오늘의집 · 블랙 · 스탠드형 · 상품금액 27,900원",
+          "https://store.ohou.se/goods/2928108",
+        ],
+      ];
+
+      // PNG 안의 바닥 접점과 기울기 비율
+      const anchors = {
+        "수납장.png": ["98%", 0.05],
+        "모서리진열장.png": ["99%", 0.16],
+        "티비수납장.png": ["96%", 0.08],
+        "테이블 5.png": ["77%", 0.14],
+        "초록소파.png": ["99%", 0.18],
+        "컴퓨터.png": ["97%", 0.09],
+        "개체-9.png": ["98%", 0.14],
+        "테이블.png": ["97%", 0.1],
+        "조명.png": ["99%", 0.16],
+        "꽃병.png": ["94%", 0.16],
+        "빨간소파.png": ["97%", 0.18],
+        "행거.png": ["99%", 0.15],
+      };
+
+      // 이미지 안의 조명 중심 X·Y와 가로·세로 반경
+      const focalPoints = {
+        "도넛조명.png": [0.52, 0.36, 0.68, 0.39],
+        "시계.png": [0.47, 0.49, 0.67, 0.68],
+        "티비.png": [0.5, 0.5, 0.63, 0.53],
+        "테이블 5.png": [0.51, 0.43, 0.63, 0.33],
+        "수납장.png": [0.49, 0.49, 0.3, 0.64],
+        "폴딩도어.png": [0.5, 0.5, 0.28, 0.59],
+      };
+
+      const poster = document.querySelector("#poster");
+      const comparisonSurface = document.querySelector(".visual");
+      const layout = document.querySelector("#roomLayout");
+      const beforeLayout = document.querySelector("#beforeRoomLayout");
+      const beforeRender = beforeLayout.querySelector(".before-render");
+      const slider = document.querySelector("#slider");
+      const afterMask = document.querySelector("#afterMask");
+      const divider = document.querySelector("#divider");
+
+      const detail = document.querySelector("#detailView");
+      const shade = document.querySelector("#shade");
+      const category = document.querySelector("#detailCategory");
+      const name = document.querySelector("#detailName");
+      const description = document.querySelector("#detailDescription");
+      const meta = document.querySelector("#detailMeta");
+      const link = document.querySelector("#detailLink");
+      const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+      const items = new Map();
+      const view = { yaw: 0, pitch: 0 };
+      let drag = null;
+      let suppressClick = false;
+      let selected = null;
+      let beamAnimation;
+      let textAnimations = [];
+
+      for (const [index, product] of products.entries()) {
+        const [file, [x, y, width, z], productName] = product;
+        const [foot, lean] = anchors[file] ?? ["98%", 0];
+        const image = document.createElement("img");
+
+        image.className = "furniture-item";
+        image.dataset.file = file;
+        image.src = `./assets/${file}`;
+        image.alt = productName;
+        image.draggable = false;
+        image.tabIndex = 0;
+        image.setAttribute("role", "button");
+        image.setAttribute("aria-controls", "detailView");
+        image.setAttribute("aria-pressed", "false");
+        image.style.setProperty("--x", `${x}%`);
+        image.style.setProperty("--y", `${y}%`);
+        image.style.setProperty("--w", `${width}%`);
+        image.style.setProperty("--z", z);
+        image.style.setProperty("--foot", foot);
+        image.style.setProperty("--lean", lean);
+        image.style.setProperty("--entry-delay", `${index * 205}ms`);
+
+        items.set(image, product);
+        layout.append(image);
+
+        image.addEventListener("keydown", (event) => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          if (!event.repeat) toggleDetail(image);
+        });
+      }
+
+      const lastItem = [...items.keys()].at(-1);
+
+      function finishAssembly() {
+        poster.classList.replace("is-assembling", "is-lettering");
+      }
+
+      Promise.race([
+        Promise.allSettled(
+          [...layout.querySelectorAll("img")].map((image) => image.decode()),
+        ),
+        new Promise((resolve) => setTimeout(resolve, 1400)),
+      ]).then(() => {
+        lastItem.addEventListener("animationend", finishAssembly, {
+          once: true,
+        });
+        poster.classList.add("intro-ready");
+        setTimeout(finishAssembly, (items.size - 1) * 205 + 950);
+      });
+
+      function updateComparison() {
+        const value = Number(slider.value);
+        afterMask.style.clipPath = `inset(0 ${100 - value}% 0 0)`;
+        divider.style.left = `${value}%`;
+      }
+
+      slider.addEventListener("input", updateComparison);
+      updateComparison();
+
+      function clamp(value, limit) {
+        return Math.max(-limit, Math.min(limit, value));
+      }
+
+      // BEFORE 렌더의 뒤쪽 윗벽과 앞벽 레일, 양 끝의 모서리를
+      // AFTER 이미지 좌표에 원근 보정한다. 시야 회전은 이 보정과 별개다.
+      function alignBeforeRender() {
+        const width = beforeLayout.clientWidth;
+        if (!width) return;
+
+        const projection = [
+          0.90957147,
+          0.04372062,
+          0,
+          -0.04849181 / width,
+          -0.07379457,
+          1.17901478,
+          0,
+          0.12868782 / width,
+          0,
+          0,
+          1,
+          0,
+          0.04179626 * width,
+          0.01478632 * width,
+          0,
+          1,
+        ];
+
+        beforeRender.style.transform = `matrix3d(${projection.join(",")})`;
+      }
+
+      alignBeforeRender();
+      new ResizeObserver(alignBeforeRender).observe(beforeLayout);
+
+      function setView(yaw, pitch) {
+        view.yaw = yaw;
+        view.pitch = pitch;
+        for (const layer of [layout, beforeLayout]) {
+          layer.style.setProperty("--view-yaw", `${yaw}deg`);
+          layer.style.setProperty("--view-pitch", `${pitch}deg`);
+        }
+      }
+
+      comparisonSurface.addEventListener("pointerdown", (event) => {
+        if (!event.isPrimary || event.button !== 0) return;
+
+        suppressClick = false;
+        if (selected) return;
+
+        drag = {
+          id: event.pointerId,
+          x: event.clientX,
+          y: event.clientY,
+          yaw: view.yaw,
+          pitch: view.pitch,
+          moved: false,
+        };
+      });
+
+      comparisonSurface.addEventListener("pointermove", (event) => {
+        if (event.pointerId !== drag?.id) return;
+
+        const dx = event.clientX - drag.x;
+        const dy = event.clientY - drag.y;
+
+        if (!drag.moved) {
+          if (Math.hypot(dx, dy) < 8) return;
+          drag.moved = true;
+          comparisonSurface.setPointerCapture(event.pointerId);
+          comparisonSurface.classList.add("is-dragging");
+        }
+
+        setView(
+          clamp(drag.yaw + dx * 0.055, 8),
+          clamp(drag.pitch - dy * 0.045, 5),
+        );
+      });
+
+      function finishDrag(event) {
+        if (event.pointerId !== drag?.id) return;
+        suppressClick = drag.moved;
+        drag = null;
+        comparisonSurface.classList.remove("is-dragging");
+      }
+
+      window.addEventListener("pointerup", finishDrag);
+      window.addEventListener("pointercancel", finishDrag);
+      comparisonSurface.addEventListener("lostpointercapture", finishDrag);
+
+      function positionSpotlight() {
+        if (!selected) return;
+
+        const bounds = selected.getBoundingClientRect();
+        const overlay = detail.getBoundingClientRect();
+        const [x, y, width, height] = focalPoints[selected.dataset.file] ?? [
+          0.5, 0.5, 0.65, 0.68,
+        ];
+
+        const centerX = bounds.left - overlay.left + bounds.width * x;
+        const centerY = bounds.top - overlay.top + bounds.height * y;
+
+        detail.style.setProperty("--spot-x", `${centerX}px`);
+        detail.style.setProperty("--spot-y", `${centerY}px`);
+        detail.style.setProperty(
+          "--spot-width",
+          `${Math.max(36, bounds.width * width)}px`,
+        );
+        detail.style.setProperty(
+          "--spot-height",
+          `${Math.max(34, bounds.height * height)}px`,
+        );
+        detail.dataset.side = centerX > overlay.width / 2 ? "left" : "right";
+      }
+
+      function trackSpotlightBriefly(image) {
+        const until = performance.now() + 270;
+
+        function update(now) {
+          if (selected !== image) return;
+          positionSpotlight();
+          if (now < until) requestAnimationFrame(update);
+        }
+
+        requestAnimationFrame(update);
+      }
+
+      function setSelected(image, active) {
+        image.classList.toggle("is-selected", active);
+        image.setAttribute("aria-pressed", String(active));
+      }
+
+      function playSpotlight(switching) {
+        beamAnimation?.cancel();
+        textAnimations.forEach((animation) => animation.cancel());
+        textAnimations = [];
+
+        if (reducedMotion.matches) return;
+
+        beamAnimation = shade.animate(
+          [
+            { "--beam-size": switching ? "2.35" : "3.8" },
+            { "--beam-size": "1" },
+          ],
+          {
+            duration: switching ? 720 : 1150,
+            easing: "cubic-bezier(.28,.2,.62,.93)",
+            fill: "both",
+          },
+        );
+
+        textAnimations = [category, name, description, meta, link]
+          .filter((row) => !row.hidden)
+          .map((row, index) =>
+            row.animate(
+              [
+                { opacity: 0, translate: "0 10px", filter: "blur(3px)" },
+                { opacity: 1, translate: "0 0", filter: "blur(0)" },
+              ],
+              {
+                duration: 420,
+                delay: (switching ? 430 : 870) + index * 115,
+                easing: "cubic-bezier(.19,.65,.27,1)",
+                fill: "backwards",
+              },
+            ),
+          );
+      }
+
+      function openDetail(image) {
+        const switching = Boolean(selected);
+        if (selected) setSelected(selected, false);
+        selected = image;
+        setSelected(image, true);
+
+        const [
+          ,
+          ,
+          productName,
+          productCategory,
+          copy,
+          productMeta,
+          productUrl,
+        ] = items.get(image);
+
+        name.textContent = productName;
+        category.textContent = productCategory;
+        description.textContent = copy;
+        meta.textContent = productMeta ?? "";
+        meta.hidden = !productMeta;
+        link.hidden = !productUrl;
+
+        if (productUrl) link.href = productUrl;
+        else link.removeAttribute("href");
+
+        positionSpotlight();
+        poster.classList.add("details-open");
+        detail.classList.add("active");
+        detail.setAttribute("aria-hidden", "false");
+        playSpotlight(switching);
+        trackSpotlightBriefly(image);
+      }
+
+      function closeDetail() {
+        if (!selected) return;
+
+        const previous = selected;
+        selected = null;
+        setSelected(previous, false);
+        poster.classList.remove("details-open");
+        detail.classList.remove("active");
+        detail.setAttribute("aria-hidden", "true");
+
+        if (document.activeElement === link) {
+          previous.focus({ preventScroll: true });
+        }
+      }
+
+      function toggleDetail(image) {
+        if (selected === image) closeDetail();
+        else openDetail(image);
+      }
+
+      poster.addEventListener("click", (event) => {
+        if (suppressClick && event.detail !== 0) {
+          suppressClick = false;
+          return;
+        }
+
+        const image = event.target.closest(".furniture-item");
+        if (image && items.has(image)) {
+          toggleDetail(image);
+        } else if (!event.target.closest(".detail-copy")) {
+          closeDetail();
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeDetail();
+      });
+
+      window.addEventListener("resize", positionSpotlight);
+    </script>
+  </body>
+</html>
